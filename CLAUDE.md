@@ -1,7 +1,7 @@
 # CLAUDE.md — Mayukh Banerjee portfolio
 
 Living project guide. **Update this file whenever something about the site changes.**
-Last updated: 2026-11-08.
+Last updated: 2026-12-18.
 
 ## What this is
 Personal portfolio for Mayukh Banerjee (AI/ML engineer, Bangalore). The audience is mainly recruiters hiring for full-time AI/ML roles.
@@ -22,6 +22,9 @@ npm run build      # production build, must pass before every commit
 npm run start      # serve the production build
 npm run typecheck  # tsc --noEmit
 ```
+
+## Checking motion without the loader
+The loader and the lamp never go idle, so `impeccable motion-capture` refuses to run. Drive Chromium yourself (playwright-core + the installed chromium) and set `sessionStorage["mb-intro-seen"]="1"` in an init script before load: that skips the loader. Scroll in steps with `window.scrollTo` (Lenis follows), wait ~1.5s per stop, then screenshot. Also run once with `reducedMotion: "reduce"` and confirm nothing stays at opacity 0.
 
 ## Stack
 - Next.js 16 (App Router), React 19, TypeScript strict.
@@ -66,7 +69,7 @@ Page order (2026-11-07, for the person hiring): Hero → Experience → Work →
 | 02 | `sections/Statement.tsx` | Paper. The claim sits small in the centre, surrounded by 5 quiet grey notes (the real problems behind the projects). Pinned: each note is "said out loud" centre stage, then settles in black with "→ became X" linking to its project. On mobile it's a list that darkens as you read. | no |
 | 03 | `sections/Origin.tsx` | Black. "How I got here": 4 chapters (The pitch / A calculator / The backup / Day one) with a sticky chapter index on desktop. Each chapter is one plain paragraph (plus one line in his voice where it adds meaning) and ONE module that adds something the words don't: the football record table (U-17 1st in teal), a working calculator (`components/story/Calculator.tsx`: tap or type, precedence, decimals, %, backspace, keyboard only while hovered or focused), the 200-people counter (teal), and the list of live products he owns the AI on. | no |
 | 04 | `sections/HowIWork.tsx` | Research-first copy, depth ladder, and **TinyLM**: a real trigram model trained on the site's own text, showing live next-word probabilities. | no |
-| 05 | `sections/Work.tsx` | Moxsend, Scheduler AI, EcoLoop, Evoke, then an "Also built" row (LeBy). Giant cropped names, one proving visual each, `→` opens a black overlay: headline, receipt, summary, detail, the extra numbers with context, stack, links (code, live demo), and a "how it works" flow. Each project has `headline` / `summary` / `detail` / `flow` / `numbers`; the overlay never repeats the card. | Moxsend pipeline |
+| 05 | `sections/Work.tsx` | Moxsend, Scheduler AI, EcoLoop, Evoke, then an "Also built" row (LeBy). Giant cropped names, one proving visual each, `→` opens a black overlay: headline, receipt, summary, detail, the extra numbers with context, stack, links (code, live demo), and a "how it works" flow. Each project has `headline` / `summary` / `detail` / `flow` / `numbers`; the overlay never repeats the card. Motion (2026-12-18): each name rises through its own box (`expo.out`, once) on top of the scroll drift; the overlay name rises through a mask, closing plays a 0.35s exit that cancels any entrance in progress, and focus returns to the `→` that opened it. | Moxsend pipeline |
 | 06 | `sections/Toolkit.tsx` | Op-ed columns with honest labels (shipped / built by hand / used), then "The full list" (every tool from the resume, grouped, for people searching by stack), then certificates. | no (on purpose) |
 | 07 | `sections/OffThePitch.tsx` | Paper. How he keeps it together (the diary), then the quiet "proud" line. The diary photo only shows if `public/images/diary.jpg` exists; nothing is made up. | no |
 | 08 | `sections/FullTime.tsx` | Vision, "Say hi.", email copy, footer. Behind it, a 4-3-3 formation connects into a network; the last edge is teal. | Formation |
