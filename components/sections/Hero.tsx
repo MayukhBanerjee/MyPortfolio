@@ -144,7 +144,9 @@ export default function Hero() {
       if (!sec || !name || !photo) return;
       const box = sec.getBoundingClientRect();
       const left = name.getBoundingClientRect().right - box.left;
-      const right = photo.offsetLeft + (photo.offsetParent as HTMLElement | null)!.getBoundingClientRect().left - box.left;
+      const photoParent = photo.offsetParent as HTMLElement | null;
+      if (!photoParent) return; // photo column is display:none on phones
+      const right = photo.offsetLeft + photoParent.getBoundingClientRect().left - box.left;
       const half = Math.max(40, (right - left) / 2);
       // widest tip reaches ~1.08 x reach x height x sin(spread); let it tuck a little behind both sides
       const sin = Math.min(0.8, Math.max(0.24, (half * 1.3) / (1.08 * LAMP_DESKTOP.reach * box.height)));
