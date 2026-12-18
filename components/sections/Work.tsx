@@ -40,6 +40,13 @@ export default function Work() {
               scrollTrigger: { trigger: panel, start: "top bottom", end: "bottom top", scrub: true },
             }
           );
+          // the name rises through the edge of its own box, then the rule draws under it
+          gsap.from(panel.querySelector(".wk-name"), {
+            yPercent: 105,
+            duration: 0.85,
+            ease: "expo.out",
+            scrollTrigger: { trigger: panel, start: "top 75%", once: true },
+          });
           gsap.from(panel.querySelector(".wk-rule"), {
             scaleX: 0,
             transformOrigin: "0% 50%",

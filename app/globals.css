@@ -117,6 +117,11 @@
     color: var(--teal);
   }
 
+  /* links that dim on hover ease instead of snapping (selector, not a class, so no JSX churn) */
+  [class*="hover:opacity-60"] {
+    transition: opacity 150ms var(--ease-out);
+  }
+
   /* masked line reveal: wrapper clips, child slides up */
   .mask-line {
     display: block;
