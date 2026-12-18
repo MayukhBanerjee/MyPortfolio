@@ -51,3 +51,8 @@ coverage/
 # --- Original photos (only the optimized versions in public/images are committed) ---
 photos/*
 !photos/README.md
+
+# --- Local tooling output (not part of the site) ---
+.gemini/
+.impeccable/
+AGENTS.md
