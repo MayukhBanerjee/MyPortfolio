@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import type { Project } from "@/data/portfolio";
 import { useSite } from "@/components/Providers";
@@ -11,21 +11,36 @@ export default function ProjectOverlay({ project, onClose }: { project: Project;
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
+  const closing = useRef(false);
+
+  // Close plays a quick exit (faster than the entrance) and can be triggered at any point, even mid-entrance.
+  const requestClose = useCallback(() => {
+    const el = ref.current;
+    if (closing.current) return;
+    closing.current = true;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return onClose();
+    gsap.killTweensOf([el, ...el.querySelectorAll(".po-in, .po-name > .mask-line > span")]);
+    gsap.to(el, { clipPath: "inset(100% 0 0 0)", duration: 0.35, ease: "power3.in", onComplete: onClose });
+  }, [onClose]);
+
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
     lenis?.stop();
     closeRef.current?.focus();
     const el = ref.current;
     if (el && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       gsap.fromTo(el, { clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0% 0 0 0)", duration: 0.55, ease: "expo.out" });
+      gsap.from(el.querySelector(".po-name > .mask-line > span"), { yPercent: 108, duration: 0.7, ease: "expo.out", delay: 0.1 });
       gsap.from(el.querySelectorAll(".po-in"), { y: 30, opacity: 0, duration: 0.5, ease: "power3.out", stagger: 0.06, delay: 0.15 });
     }
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && requestClose();
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
       lenis?.start();
+      opener?.focus();
     };
-  }, [lenis, onClose]);
+  }, [lenis, requestClose]);
 
   const isMox = project.slug === "moxsend";
 
@@ -40,20 +55,23 @@ export default function ProjectOverlay({ project, onClose }: { project: Project;
     >
       <div className="mono flex h-8 items-center justify-between">
         <span className="text-[var(--mute)]">[ {project.meta} ]</span>
-        <button ref={closeRef} onClick={onClose} className="hover:opacity-60">
+        <button ref={closeRef} onClick={requestClose} className="transition-opacity duration-150 hover:opacity-60">
           [ close ]
         </button>
       </div>
 
       <h2
-        className="po-in display mt-[8vh] whitespace-nowrap"
+        className="po-name display mt-[8vh] whitespace-nowrap"
         style={{
           // long names get a smaller size so they never run off the screen
           fontSize: `min(${Math.min(13, 106 / project.name.length).toFixed(2)}vw, 240px)`,
           fontStretch: project.name.length > 8 ? "100%" : "110%",
         }}
       >
-        {project.name}
+        {/* extra bottom room so descenders (p, y) aren't clipped by the mask */}
+        <span className="mask-line" style={{ paddingBottom: "0.16em", marginBottom: "-0.16em" }}>
+          <span>{project.name}</span>
+        </span>
       </h2>
 
       <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12">
